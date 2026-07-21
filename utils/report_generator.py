@@ -1,0 +1,380 @@
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle
+)
+
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.pagesizes import letter
+
+from datetime import datetime
+import os
+
+
+
+# ==========================================
+# REPORT LOCATION
+# ==========================================
+
+REPORT_FOLDER = "reports"
+
+
+
+# Create folder if not exists
+
+if not os.path.exists(REPORT_FOLDER):
+
+    os.makedirs(REPORT_FOLDER)
+
+
+
+
+# ==========================================
+# GENERATE HEALTH REPORT
+# ==========================================
+
+def generate_health_report(
+        patient_data
+):
+
+
+    name = patient_data.get(
+        "name",
+        "User"
+    )
+
+
+    file_name = (
+        f"{name}_Health_Report.pdf"
+    )
+
+
+    file_path = os.path.join(
+        REPORT_FOLDER,
+        file_name
+    )
+
+
+
+    document = SimpleDocTemplate(
+        file_path,
+        pagesize=letter
+    )
+
+
+
+    styles = getSampleStyleSheet()
+
+
+    content = []
+
+
+
+    # Title
+
+    content.append(
+
+        Paragraph(
+            "MediMind AI Health Report",
+            styles["Title"]
+        )
+
+    )
+
+
+    content.append(
+        Spacer(1,20)
+    )
+
+
+
+    # Date
+
+    content.append(
+
+        Paragraph(
+            f"Generated Date: {datetime.now().strftime('%d-%m-%Y')}",
+            styles["Normal"]
+        )
+
+    )
+
+
+    content.append(
+        Spacer(1,20)
+    )
+
+
+
+    # Patient Information
+
+    content.append(
+
+        Paragraph(
+            "Patient Information",
+            styles["Heading2"]
+        )
+
+    )
+
+
+    patient_table = Table(
+
+        [
+
+            [
+                "Name",
+                name
+            ],
+
+            [
+                "Age",
+                patient_data.get(
+                    "age",
+                    "N/A"
+                )
+            ],
+
+            [
+                "Gender",
+                patient_data.get(
+                    "gender",
+                    "N/A"
+                )
+            ]
+
+        ]
+
+    )
+
+
+    patient_table.setStyle(
+
+        TableStyle(
+
+            [
+                (
+                "GRID",
+                (0,0),
+                (-1,-1),
+                1,
+                None
+                )
+
+            ]
+
+        )
+
+    )
+
+
+    content.append(
+        patient_table
+    )
+
+
+    content.append(
+        Spacer(1,20)
+    )
+
+
+
+    # Health Metrics
+
+    content.append(
+
+        Paragraph(
+            "Health Metrics",
+            styles["Heading2"]
+        )
+
+    )
+
+
+
+    health_table = Table(
+
+        [
+
+            [
+                "BMI",
+                patient_data.get(
+                    "bmi",
+                    "N/A"
+                )
+            ],
+
+
+            [
+                "Health Score",
+                patient_data.get(
+                    "health_score",
+                    "N/A"
+                )
+            ],
+
+
+            [
+                "Sleep Hours",
+                patient_data.get(
+                    "sleep",
+                    "N/A"
+                )
+            ],
+
+
+            [
+                "Water Intake",
+                patient_data.get(
+                    "water",
+                    "N/A"
+                )
+            ]
+
+        ]
+
+    )
+
+
+
+    health_table.setStyle(
+
+        TableStyle(
+
+            [
+
+                (
+                "GRID",
+                (0,0),
+                (-1,-1),
+                1,
+                None
+                )
+
+            ]
+
+        )
+
+    )
+
+
+
+    content.append(
+        health_table
+    )
+
+
+    content.append(
+        Spacer(1,20)
+    )
+
+
+
+    # AI Analysis
+
+    content.append(
+
+        Paragraph(
+            "AI Health Analysis",
+            styles["Heading2"]
+        )
+
+    )
+
+
+
+    insights = patient_data.get(
+        "insights",
+        []
+    )
+
+
+
+    for item in insights:
+
+        content.append(
+
+            Paragraph(
+                "• " + item,
+                styles["Normal"]
+            )
+
+        )
+
+
+
+    content.append(
+        Spacer(1,20)
+    )
+
+
+
+    # Disease Prediction
+
+    content.append(
+
+        Paragraph(
+            "Disease Prediction Result",
+            styles["Heading2"]
+        )
+
+    )
+
+
+    content.append(
+
+        Paragraph(
+
+            f"""
+            Possible Condition:
+            {patient_data.get('disease','N/A')}
+            <br/>
+
+            Confidence:
+            {patient_data.get('confidence','N/A')}
+            """,
+
+            styles["Normal"]
+
+        )
+
+    )
+
+
+
+    content.append(
+        Spacer(1,20)
+    )
+
+
+
+    # Disclaimer
+
+    content.append(
+
+        Paragraph(
+
+            """
+            Disclaimer:
+            This report is generated by MediMind AI
+            for educational purposes only.
+            It does not replace professional medical advice.
+            """,
+
+            styles["Normal"]
+
+        )
+
+    )
+
+
+
+    document.build(
+        content
+    )
+
+
+
+    return file_path
