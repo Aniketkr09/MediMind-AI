@@ -1,662 +1,599 @@
-# ==========================================================
-# MediMind AI
-# Medicine_Guide.py
-# Part 1
-# ==========================================================
+from pathlib import Path
 
-import streamlit as st
 import pandas as pd
+import streamlit as st
 
 from utils.ui import load_css, footer
 from utils.session import init_session, is_logged_in
 
-# ==========================================================
-# PAGE CONFIGURATION
-# ==========================================================
 
 st.set_page_config(
-    page_title="Medicine Guide | MediMind AI",
+    page_title="Medicine Intelligence | MediMind AI",
     page_icon="💊",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
 load_css()
 init_session()
 
-# ==========================================================
-# LOGIN VALIDATION
-# ==========================================================
 
 if not is_logged_in():
+    st.warning("🔒 Please log in to access MediMind AI Medicine Intelligence.")
+    if st.button("Go to Login", type="primary", use_container_width=True):
+        st.switch_page("pages/Login.py")
+    st.stop()
 
-    st.warning(
-        "🔒 Please login to access the Medicine Guide."
-    )
 
-    st.switch_page("pages/Login.py")
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATABASE_PATH = BASE_DIR / "data" / "medicines.csv"
 
-# ==========================================================
-# LOAD MEDICINE DATABASE
-# ==========================================================
+
+REQUIRED_COLUMNS = [
+    "name",
+    "category",
+    "type",
+    "manufacturer",
+    "uses",
+    "dosage",
+    "precautions",
+    "side_effects",
+    "interactions",
+    "storage",
+    "pregnancy",
+    "breastfeeding",
+    "alcohol",
+    "driving",
+]
+
 
 @st.cache_data(show_spinner=False)
 def load_medicine_database():
+    if not DATABASE_PATH.exists():
+        return pd.DataFrame()
 
     try:
+        data = pd.read_csv(DATABASE_PATH, encoding="utf-8")
 
-        data = pd.read_csv("data/medicines.csv")
-
-        # Clean column names
         data.columns = (
             data.columns
+            .astype(str)
             .str.strip()
             .str.lower()
-            .str.replace(" ", "_")
+            .str.replace(" ", "_", regex=False)
         )
 
-        # Rename common column names
         rename_columns = {
             "medicine_name": "name",
             "drug_name": "name",
             "medicine": "name",
             "medicine_type": "type",
             "side_effect": "side_effects",
-            "side_effect": "side_effects"
         }
 
         data.rename(columns=rename_columns, inplace=True)
 
-        # Required columns
-        required = [
-            "name",
-            "category",
-            "type",
-            "manufacturer",
-            "uses",
-            "dosage",
-            "precautions",
-            "side_effects",
-            "interactions"
-        ]
+        for column in REQUIRED_COLUMNS:
+            if column not in data.columns:
+                data[column] = ""
 
-        # Create missing columns
-        for col in required:
+        data = data[REQUIRED_COLUMNS].copy()
 
-            if col not in data.columns:
-                data[col] = ""
+        for column in REQUIRED_COLUMNS:
+            data[column] = data[column].fillna("").astype(str).str.strip()
 
-        data.fillna("", inplace=True)
+        data = data[data["name"] != ""].copy()
+        data = data.drop_duplicates(subset=["name"], keep="first")
+        data.reset_index(drop=True, inplace=True)
 
         return data
 
-    except Exception as e:
-
-        st.error(f"Medicine database could not be loaded.\n\n{e}")
-
+    except Exception:
         return pd.DataFrame()
 
 
 medicine_data = load_medicine_database()
 
-# ==========================================================
-# DATABASE VALIDATION
-# ==========================================================
 
 if medicine_data.empty:
-
-    st.error("❌ No medicine database found.")
-
+    st.error("❌ Medicine database could not be loaded.")
     st.info(
-        "Place medicines.csv inside the data folder."
+        f"Make sure the file exists at: {DATABASE_PATH}"
     )
-
     st.stop()
 
-# ==========================================================
-# HEADER
-# ==========================================================
 
-st.title("💊 MediMind AI Medicine Guide")
+st.markdown(
+    """
+    <style>
+    .mm-hero {
+        padding: 2rem 2.2rem;
+        border-radius: 24px;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(128,128,128,0.22);
+        background: linear-gradient(
+            135deg,
+            rgba(76,175,80,0.12),
+            rgba(33,150,243,0.10)
+        );
+    }
 
-st.caption(
-    "AI-Powered Medicine Information & Safety Assistant"
+    .mm-hero-title {
+        font-size: 2.45rem;
+        font-weight: 800;
+        margin-bottom: 0.35rem;
+    }
+
+    .mm-hero-text {
+        font-size: 1.05rem;
+        opacity: 0.78;
+        line-height: 1.6;
+    }
+
+    .medicine-title {
+        font-size: 1.55rem;
+        font-weight: 750;
+        margin-bottom: 0.2rem;
+    }
+
+    .medicine-subtitle {
+        opacity: 0.7;
+        margin-bottom: 1rem;
+    }
+
+    .section-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        opacity: 0.62;
+        margin-bottom: 0.25rem;
+    }
+
+    .ai-box {
+        padding: 1.3rem;
+        border-radius: 18px;
+        border: 1px solid rgba(128,128,128,0.2);
+        background: rgba(128,128,128,0.06);
+    }
+
+    .disclaimer {
+        padding: 1.2rem;
+        border-radius: 18px;
+        border: 1px solid rgba(255,170,0,0.35);
+        background: rgba(255,170,0,0.08);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-st.write(
-"""
-Search medicines, explore their medical information,
-general dosage guidelines, precautions,
-side effects and safety recommendations.
 
-⚠️ Information provided is for educational purposes only.
-"""
+st.markdown(
+    """
+    <div class="mm-hero">
+        <div class="mm-hero-title">💊 Medicine Intelligence</div>
+        <div class="mm-hero-text">
+            Explore medicine information, safety considerations,
+            dosage guidance, interactions and general educational insights
+            through the MediMind AI healthcare platform.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
+
+
+total_medicines = len(medicine_data)
+
+total_categories = (
+    medicine_data["category"]
+    .replace("", pd.NA)
+    .dropna()
+    .nunique()
+)
+
+total_manufacturers = (
+    medicine_data["manufacturer"]
+    .replace("", pd.NA)
+    .dropna()
+    .nunique()
+)
+
+
+m1, m2, m3, m4 = st.columns(4)
+
+with m1:
+    st.metric("💊 Medicines", total_medicines)
+
+with m2:
+    st.metric("🗂️ Categories", total_categories)
+
+with m3:
+    st.metric("🏭 Manufacturers", total_manufacturers)
+
+with m4:
+    st.metric("🟢 Database", "Operational")
+
 
 st.divider()
 
-# ==========================================================
-# DASHBOARD METRICS
-# ==========================================================
 
-metric1, metric2, metric3, metric4 = st.columns(4)
+st.subheader("🔎 Medicine Discovery")
 
-with metric1:
+search_col, category_col, type_col = st.columns([2.5, 1.2, 1.2])
 
-    st.metric(
-        "Medicines",
-        len(medicine_data)
+
+with search_col:
+    search_query = st.text_input(
+        "Search",
+        placeholder="Search medicine, use, category or manufacturer...",
+        label_visibility="collapsed",
     )
 
-with metric2:
 
-    st.metric(
-        "Categories",
-        medicine_data["category"].nunique()
-    )
-
-with metric3:
-
-    st.metric(
-        "Manufacturers",
-        medicine_data["manufacturer"].replace("", pd.NA).dropna().nunique()
-    )
-
-with metric4:
-
-    st.metric(
-        "Database Status",
-        "Online"
-    )
-
-st.divider()
-
-# ==========================================================
-# SEARCH PANEL
-# ==========================================================
-
-st.subheader("🔍 Search Medicine")
-
-left, right = st.columns([3,1])
-
-with left:
-
-    search = st.text_input(
-        "Medicine Name",
-        placeholder="Search medicine..."
-    )
-
-with right:
-
-    categories = ["All"] + sorted(
-
-        medicine_data["category"]
-        .replace("", pd.NA)
-        .dropna()
-        .unique()
-        .tolist()
-
+with category_col:
+    category_options = ["All Categories"] + sorted(
+        medicine_data.loc[
+            medicine_data["category"] != "", "category"
+        ].unique().tolist()
     )
 
     selected_category = st.selectbox(
         "Category",
-        categories
+        category_options,
+        label_visibility="collapsed",
     )
 
-st.divider()
-# ==========================================================
-# SEARCH RESULTS
-# ==========================================================
+
+with type_col:
+    type_options = ["All Types"] + sorted(
+        medicine_data.loc[
+            medicine_data["type"] != "", "type"
+        ].unique().tolist()
+    )
+
+    selected_type = st.selectbox(
+        "Type",
+        type_options,
+        label_visibility="collapsed",
+    )
+
 
 filtered_data = medicine_data.copy()
 
-# Filter by category
-if selected_category != "All":
+
+if selected_category != "All Categories":
     filtered_data = filtered_data[
-        filtered_data["category"].str.lower() ==
-        selected_category.lower()
+        filtered_data["category"].str.lower()
+        == selected_category.lower()
     ]
 
-# Search by medicine name
-if search:
 
+if selected_type != "All Types":
     filtered_data = filtered_data[
-        filtered_data["name"]
-        .astype(str)
-        .str.contains(
-            search,
-            case=False,
-            na=False
+        filtered_data["type"].str.lower()
+        == selected_type.lower()
+    ]
+
+
+if search_query.strip():
+    query = search_query.strip().lower()
+
+    searchable_columns = [
+        "name",
+        "category",
+        "type",
+        "manufacturer",
+        "uses",
+        "precautions",
+    ]
+
+    search_mask = pd.Series(
+        False,
+        index=filtered_data.index,
+    )
+
+    for column in searchable_columns:
+        search_mask |= (
+            filtered_data[column]
+            .str.lower()
+            .str.contains(query, na=False, regex=False)
         )
-    ]
+
+    filtered_data = filtered_data[search_mask]
 
 
-# ==========================================================
-# RESULT HEADER
-# ==========================================================
+st.caption(
+    f"Showing {len(filtered_data)} of {len(medicine_data)} medicines"
+)
 
-st.subheader("📋 Search Results")
-
-if search:
-
-    st.success(
-        f"Found {len(filtered_data)} medicine(s)"
-    )
-
-else:
-
-    st.info(
-        f"Showing all {len(filtered_data)} medicines"
-    )
-
-
-# ==========================================================
-# NO RESULT
-# ==========================================================
 
 if filtered_data.empty:
-
     st.warning(
-        """
-        No medicine found.
-
-        Try another medicine name
-        or choose another category.
-        """
+        "No medicines matched your search. "
+        "Try a different medicine name, category or keyword."
     )
-
 else:
 
-    # ======================================================
-    # MEDICINE CARDS
-    # ======================================================
+    st.divider()
 
     for _, medicine in filtered_data.iterrows():
 
+        medicine_name = medicine["name"]
+        category = medicine["category"] or "General"
+        medicine_type = medicine["type"] or "Medicine"
+        manufacturer = medicine["manufacturer"] or "Not specified"
+
         with st.container(border=True):
 
-            st.subheader(
-                f"💊 {medicine['name']}"
+            st.markdown(
+                f"""
+                <div class="medicine-title">
+                    💊 {medicine_name}
+                </div>
+                <div class="medicine-subtitle">
+                    {category} · {medicine_type} · {manufacturer}
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
 
             info1, info2, info3 = st.columns(3)
 
             with info1:
-
-                st.metric(
-                    "Category",
-                    medicine.get(
-                        "category",
-                        "General"
-                    )
+                st.markdown(
+                    '<div class="section-label">Category</div>',
+                    unsafe_allow_html=True,
                 )
+                st.write(category)
 
             with info2:
-
-                st.metric(
-                    "Type",
-                    medicine.get(
-                        "type",
-                        "Medicine"
-                    )
+                st.markdown(
+                    '<div class="section-label">Medicine Type</div>',
+                    unsafe_allow_html=True,
                 )
+                st.write(medicine_type)
 
             with info3:
-
-                st.metric(
-                    "Manufacturer",
-                    medicine.get(
-                        "manufacturer",
-                        "N/A"
-                    )
+                st.markdown(
+                    '<div class="section-label">Manufacturer</div>',
+                    unsafe_allow_html=True,
                 )
+                st.write(manufacturer)
 
             st.divider()
 
-            # ===============================================
-            # TABS
-            # ===============================================
+            tab_uses, tab_dosage, tab_safety, tab_details = st.tabs(
+                [
+                    "🩺 Uses",
+                    "💊 Dosage",
+                    "🛡️ Safety",
+                    "📋 Details",
+                ]
+            )
 
-            tab1, tab2, tab3, tab4 = st.tabs([
-
-                "🩺 Uses",
-
-                "💊 Dosage",
-
-                "⚠️ Safety",
-
-                "📄 Details"
-
-            ])
-
-            # -----------------------------------------------
-
-            with tab1:
-
-                st.success(
-                    medicine.get(
-                        "uses",
-                        "Information not available."
-                    )
+            with tab_uses:
+                st.markdown("### What is it used for?")
+                st.write(
+                    medicine["uses"]
+                    or "Usage information is not available."
                 )
 
-            # -----------------------------------------------
-
-            with tab2:
-
+            with tab_dosage:
+                st.markdown("### General dosage information")
                 st.info(
-                    medicine.get(
-                        "dosage",
-                        "Consult healthcare professional."
+                    medicine["dosage"]
+                    or "Dosage information is not available."
+                )
+
+                st.caption(
+                    "Dosage must be confirmed with a qualified healthcare professional."
+                )
+
+            with tab_safety:
+
+                safety_left, safety_right = st.columns(2)
+
+                with safety_left:
+                    st.markdown("### ⚠️ Precautions")
+                    st.warning(
+                        medicine["precautions"]
+                        or "No precaution information is available."
                     )
-                )
 
-            # -----------------------------------------------
-
-            with tab3:
-
-                st.warning(
-                    medicine.get(
-                        "precautions",
-                        "Consult your doctor before use."
+                    st.markdown("### Possible side effects")
+                    st.error(
+                        medicine["side_effects"]
+                        or "Side-effect information is not available."
                     )
-                )
 
-                st.error(
-                    medicine.get(
-                        "side_effects",
-                        "No side effects available."
+                with safety_right:
+                    st.markdown("### 🔄 Drug interactions")
+                    st.info(
+                        medicine["interactions"]
+                        or "Interaction information is not available."
                     )
-                )
 
-            # -----------------------------------------------
-
-            with tab4:
-
-                st.markdown(
-                    "### Drug Interactions"
-                )
-
-                st.write(
-                    medicine.get(
-                        "interactions",
-                        "No interaction information available."
+                    st.markdown("### 🍷 Alcohol")
+                    st.write(
+                        medicine["alcohol"]
+                        or "No alcohol information is available."
                     )
-                )
 
-                st.markdown(
-                    "### Storage"
-                )
+            with tab_details:
 
-                st.write(
-                    medicine.get(
-                        "storage",
-                        "Store in a cool and dry place."
+                detail_left, detail_right = st.columns(2)
+
+                with detail_left:
+                    st.markdown("### 📦 Storage")
+                    st.write(
+                        medicine["storage"]
+                        or "Follow the storage instructions on the package."
                     )
-                )
 
-                st.markdown(
-                    "### Pregnancy"
-                )
-
-                st.write(
-                    medicine.get(
-                        "pregnancy",
-                        "Consult doctor."
+                    st.markdown("### 🤰 Pregnancy")
+                    st.write(
+                        medicine["pregnancy"]
+                        or "Consult a qualified healthcare professional."
                     )
-                )
 
-                st.markdown(
-                    "### Breastfeeding"
-                )
-
-                st.write(
-                    medicine.get(
-                        "breastfeeding",
-                        "Consult doctor."
+                with detail_right:
+                    st.markdown("### 🍼 Breastfeeding")
+                    st.write(
+                        medicine["breastfeeding"]
+                        or "Consult a qualified healthcare professional."
                     )
-                )
 
-                st.markdown(
-                    "### Alcohol"
-                )
-
-                st.write(
-                    medicine.get(
-                        "alcohol",
-                        "Avoid alcohol unless advised."
+                    st.markdown("### 🚗 Driving")
+                    st.write(
+                        medicine["driving"]
+                        or "Use caution and check whether the medicine causes drowsiness."
                     )
-                )
-
-                st.markdown(
-                    "### Driving"
-                )
-
-                st.write(
-                    medicine.get(
-                        "driving",
-                        "May affect driving ability."
-                    )
-                )
-
-            st.divider()
-
-            # ===============================================
-            # SAFETY REMINDER
-            # ===============================================
 
             st.info(
-                """
-                ⚠️ Always follow your doctor's prescription.
-                Never self-medicate or exceed the recommended dosage.
-                """
+                "⚠️ Always follow the prescription or instructions "
+                "provided by your doctor or pharmacist."
             )
-            # ==========================================================
-# AI MEDICINE SAFETY ASSISTANT
-# ==========================================================
+
 
 st.divider()
 
-st.subheader("🤖 AI Medicine Safety Assistant")
 
-st.write(
+st.markdown(
     """
-Ask a medicine-related question to receive
-general educational guidance.
-
-⚠️ This assistant does not prescribe medicines
-or replace a licensed healthcare professional.
-"""
+    <div class="ai-box">
+        <h3>🤖 MediMind AI Safety Assistant</h3>
+        <p>
+            Ask a general medicine-information question. The assistant
+            can use the medicine database to provide educational context.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
+
 
 question = st.text_area(
-    "Ask your question",
-    placeholder="Example: Can I take Paracetamol after food?"
+    "Your question",
+    placeholder=(
+        "Example: What is Paracetamol generally used for?"
+    ),
+    height=110,
 )
+
 
 if st.button(
-    "💬 Ask AI",
-    use_container_width=True
+    "✨ Analyze with MediMind AI",
+    type="primary",
+    use_container_width=True,
 ):
 
-    if question.strip():
-
-        with st.spinner("Analyzing your question..."):
-
-            answer = f"""
-### AI Response
-
-**Your Question**
-
-{question}
-
-### General Guidance
-
-• Always follow the dosage recommended by your doctor.
-
-• Read the medicine label before use.
-
-• Never take more than the recommended dose.
-
-• Inform your doctor about:
-  - Allergies
-  - Existing diseases
-  - Pregnancy
-  - Breastfeeding
-  - Current medications
-
-• If severe side effects occur,
-seek immediate medical attention.
-
-⚠️ MediMind AI provides educational information only.
-It cannot diagnose diseases or prescribe medicines.
-"""
-
-            st.success(answer)
-
+    if not question.strip():
+        st.warning("Please enter a medicine-related question.")
     else:
 
-        st.warning(
-            "Please enter your question."
-        )
+        query = question.strip().lower()
 
-# ==========================================================
-# QUICK HEALTH TIPS
-# ==========================================================
+        matched = medicine_data[
+            medicine_data["name"]
+            .str.lower()
+            .apply(lambda name: name in query)
+        ]
+
+        if not matched.empty:
+
+            medicine = matched.iloc[0]
+
+            st.success(
+                f"### 💊 {medicine['name']}"
+            )
+
+            st.write(
+                f"**Category:** {medicine['category'] or 'General'}"
+            )
+
+            st.write(
+                f"**General use:** "
+                f"{medicine['uses'] or 'Information unavailable.'}"
+            )
+
+            st.write(
+                f"**Dosage information:** "
+                f"{medicine['dosage'] or 'Consult a healthcare professional.'}"
+            )
+
+            st.write(
+                f"**Precautions:** "
+                f"{medicine['precautions'] or 'Consult a healthcare professional.'}"
+            )
+
+            st.warning(
+                "This response is educational information from the "
+                "MediMind AI medicine database. It is not a diagnosis "
+                "or personalized prescription."
+            )
+
+        else:
+
+            st.info(
+                "I couldn't identify a specific medicine in your question. "
+                "Try including the medicine name, for example: "
+                "'What is Paracetamol used for?'"
+            )
+
 
 st.divider()
 
-st.subheader("💡 Medicine Safety Tips")
 
-tip1, tip2 = st.columns(2)
+st.subheader("🧠 Smart Medicine Safety Principles")
+
+tip1, tip2, tip3 = st.columns(3)
 
 with tip1:
-
-    st.info("""
-### ✅ Safe Medicine Practices
-
-• Always complete the prescribed course.
-
-• Store medicines correctly.
-
-• Check expiry dates.
-
-• Keep medicines away from children.
-
-• Avoid sharing medicines.
-""")
+    st.markdown("### 🔍 Verify")
+    st.write(
+        "Check the medicine name, strength, expiry date and instructions "
+        "before taking any medication."
+    )
 
 with tip2:
+    st.markdown("### 🛡️ Protect")
+    st.write(
+        "Avoid self-medication, unexpected combinations and doses "
+        "that differ from professional guidance."
+    )
 
-    st.warning("""
-### ⚠️ Avoid
+with tip3:
+    st.markdown("### 👨‍⚕️ Consult")
+    st.write(
+        "Ask a doctor or pharmacist when you are unsure about dosage, "
+        "interactions, pregnancy, allergies or side effects."
+    )
 
-• Self-medication
-
-• Overdose
-
-• Mixing medicines without advice
-
-• Alcohol with incompatible medicines
-
-• Ignoring allergic reactions
-""")
-
-# ==========================================================
-# POPULAR CATEGORIES
-# ==========================================================
 
 st.divider()
 
-st.subheader("📚 Popular Medicine Categories")
 
-categories = [
-
-    "💊 Pain Relief",
-    "🤒 Fever & Cold",
-    "🦠 Antibiotics",
-    "❤️ Heart Care",
-    "🩸 Diabetes",
-    "🌿 Vitamins",
-    "🧠 Neurology",
-    "🦴 Bone Health",
-    "👁 Eye Care"
-
-]
-
-cols = st.columns(3)
-
-for index, category in enumerate(categories):
-
-    with cols[index % 3]:
-
-        st.button(
-            category,
-            use_container_width=True
-        )
-
-# ==========================================================
-# DATABASE SUMMARY
-# ==========================================================
-
-st.divider()
-
-st.subheader("📊 Database Overview")
-
-summary1, summary2, summary3 = st.columns(3)
-
-with summary1:
-
-    st.metric(
-        "Medicines",
-        len(medicine_data)
-    )
-
-with summary2:
-
-    st.metric(
-        "Categories",
-        medicine_data["category"].replace("", pd.NA).dropna().nunique()
-    )
-
-with summary3:
-
-    st.metric(
-        "Database Status",
-        "Healthy ✅"
-    )
-
-# ==========================================================
-# DISCLAIMER
-# ==========================================================
-
-st.divider()
-
-st.warning(
-"""
-## ⚠️ Medical Disclaimer
-
-MediMind AI provides medicine information for educational
-purposes only.
-
-The platform:
-
-• Does NOT diagnose diseases.
-
-• Does NOT prescribe medicines.
-
-• Does NOT replace qualified healthcare professionals.
-
-Always consult a licensed doctor or pharmacist before
-starting, stopping or changing any medication.
-
-If you experience severe symptoms,
-visit the nearest healthcare facility immediately.
-"""
+st.markdown(
+    """
+    <div class="disclaimer">
+        <h3>⚠️ Medical Disclaimer</h3>
+        <p>
+            MediMind AI is an educational healthcare-information platform.
+            The information presented here is not intended to diagnose,
+            treat, cure or prevent any disease and should not be considered
+            a substitute for professional medical advice.
+        </p>
+        <p>
+            Always consult a qualified doctor or pharmacist before starting,
+            stopping or changing medication. In an emergency or if severe
+            symptoms occur, seek immediate medical care.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
-# ==========================================================
-# FOOTER
-# ==========================================================
 
 footer()
