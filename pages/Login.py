@@ -1,8 +1,14 @@
+
 import streamlit as st
 
-from utils.ui import header, card, footer
+from utils.ui import footer
 from utils.auth import login_user
 from utils.session import login_session
+
+
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
 
 st.set_page_config(
     page_title="MediMind AI | Login",
@@ -10,6 +16,11 @@ st.set_page_config(
     layout="centered",
     initial_sidebar_state="collapsed"
 )
+
+
+# --------------------------------------------------
+# CUSTOM CSS
+# --------------------------------------------------
 
 st.markdown(
     """
@@ -105,6 +116,11 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+
+# --------------------------------------------------
+# BRAND SECTION
+# --------------------------------------------------
+
 st.markdown(
     """
     <div class="login-wrapper">
@@ -122,7 +138,10 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-st.markdown('<div class="login-card">', unsafe_allow_html=True)
+
+# --------------------------------------------------
+# LOGIN FORM
+# --------------------------------------------------
 
 st.markdown(
     """
@@ -137,6 +156,7 @@ st.markdown(
 )
 
 with st.form("medimind_login_form", clear_on_submit=False):
+
     email = st.text_input(
         "📧 Email Address",
         placeholder="Enter your email address"
@@ -157,46 +177,64 @@ with st.form("medimind_login_form", clear_on_submit=False):
         use_container_width=True
     )
 
-st.markdown("</div>", unsafe_allow_html=True)
+
+# --------------------------------------------------
+# LOGIN AUTHENTICATION
+# --------------------------------------------------
 
 if login_button:
+
     if not email.strip() or not password:
-        st.warning("Please enter both email address and password.")
-    else:
-        user = login_user(
-            email.strip(),
-            password
+
+        st.warning(
+            "Please enter both email address and password."
         )
 
-        if user:
-            login_session(
-                user[0],
-                user[1]
+    else:
+
+        try:
+
+            user = login_user(
+                email.strip(),
+                password
             )
 
-            st.success(
-                f"Welcome back, {user[1]}! 🎉"
-            )
+            if user:
 
-            st.page_link(
-                "app.py",
-                label="🏠 Continue to Dashboard",
-                use_container_width=True
-            )
+                login_session(
+                    user[0],
+                    user[1]
+                )
 
-            st.markdown(
-                """
-                <div class="security">
-                    Your session is ready. Continue to your personalized dashboard.
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+                st.success(
+                    f"Welcome back, {user[1]}! 🎉"
+                )
 
-        else:
+                st.page_link(
+                    "App.py",
+                    label="🏠 Continue to Dashboard",
+                    use_container_width=True
+                )
+
+            else:
+
+                st.error(
+                    "Invalid email or password. "
+                    "Please check your credentials and try again."
+                )
+
+        except Exception as e:
+
             st.error(
-                "Invalid email or password. Please check your credentials and try again."
+                "Unable to log in. Please try again."
             )
+
+            st.exception(e)
+
+
+# --------------------------------------------------
+# PRIVACY AND SAFETY
+# --------------------------------------------------
 
 st.markdown(
     """
@@ -211,11 +249,17 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+
+# --------------------------------------------------
+# PLATFORM FEATURES
+# --------------------------------------------------
+
 st.subheader("✨ What You Can Explore")
 
 c1, c2, c3 = st.columns(3)
 
 with c1:
+
     st.markdown(
         """
         <div class="feature-box">
@@ -230,6 +274,7 @@ with c1:
     )
 
 with c2:
+
     st.markdown(
         """
         <div class="feature-box">
@@ -244,6 +289,7 @@ with c2:
     )
 
 with c3:
+
     st.markdown(
         """
         <div class="feature-box">
@@ -256,6 +302,11 @@ with c3:
         """,
         unsafe_allow_html=True
     )
+
+
+# --------------------------------------------------
+# PLATFORM INFORMATION
+# --------------------------------------------------
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -277,6 +328,11 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+
+# --------------------------------------------------
+# REGISTER PAGE
+# --------------------------------------------------
+
 st.markdown("<br>", unsafe_allow_html=True)
 
 st.page_link(
@@ -285,9 +341,9 @@ st.page_link(
     use_container_width=True
 )
 
-footer()
 
-from pathlib import Path
-import runpy
-runpy.run_path(str(Path(__file__).resolve().parents[1] / "models" / "pages" / "Login.py"), run_name="__main__")
-a13c974 (Initial commit - MediMind AI)
+# --------------------------------------------------
+# FOOTER
+# --------------------------------------------------
+
+footer()
