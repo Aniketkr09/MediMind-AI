@@ -6,9 +6,9 @@ from utils.auth import login_user
 from utils.session import login_session
 
 
-# --------------------------------------------------
+# ==========================================
 # PAGE CONFIGURATION
-# --------------------------------------------------
+# ==========================================
 
 st.set_page_config(
     page_title="MediMind AI | Login",
@@ -18,9 +18,9 @@ st.set_page_config(
 )
 
 
-# --------------------------------------------------
+# ==========================================
 # CUSTOM CSS
-# --------------------------------------------------
+# ==========================================
 
 st.markdown(
     """
@@ -46,7 +46,7 @@ st.markdown(
         justify-content: center;
         font-size: 42px;
         background: linear-gradient(135deg, #00bfa6, #2196f3);
-        box-shadow: 0 12px 35px rgba(0, 150, 136, 0.25);
+        box-shadow: 0 12px 35px rgba(0,150,136,0.25);
     }
 
     .brand-title {
@@ -63,26 +63,11 @@ st.markdown(
         line-height: 1.6;
     }
 
-    .login-card {
-        padding: 28px;
-        border-radius: 24px;
-        border: 1px solid rgba(128, 128, 128, 0.18);
-        background: rgba(128, 128, 128, 0.04);
-        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
-    }
-
-    .security {
-        text-align: center;
-        font-size: 12px;
-        opacity: 0.6;
-        margin-top: 16px;
-    }
-
     .feature-box {
         padding: 20px;
         border-radius: 18px;
-        border: 1px solid rgba(128, 128, 128, 0.15);
-        background: rgba(128, 128, 128, 0.035);
+        border: 1px solid rgba(128,128,128,0.15);
+        background: rgba(128,128,128,0.035);
         min-height: 145px;
     }
 
@@ -107,8 +92,8 @@ st.markdown(
         text-align: center;
         padding: 18px;
         border-radius: 18px;
-        background: rgba(0, 150, 136, 0.06);
-        border: 1px solid rgba(0, 150, 136, 0.12);
+        background: rgba(0,150,136,0.06);
+        border: 1px solid rgba(0,150,136,0.12);
         margin: 25px 0;
     }
     </style>
@@ -117,16 +102,20 @@ st.markdown(
 )
 
 
-# --------------------------------------------------
+# ==========================================
 # BRAND SECTION
-# --------------------------------------------------
+# ==========================================
 
 st.markdown(
     """
     <div class="login-wrapper">
         <div class="brand">
             <div class="brand-icon">🧠</div>
-            <div class="brand-title">MediMind AI</div>
+
+            <div class="brand-title">
+                MediMind AI
+            </div>
+
             <div class="brand-subtitle">
                 Your intelligent healthcare information companion.
                 Explore health insights, medicine knowledge and
@@ -139,9 +128,9 @@ st.markdown(
 )
 
 
-# --------------------------------------------------
+# ==========================================
 # LOGIN FORM
-# --------------------------------------------------
+# ==========================================
 
 st.markdown(
     """
@@ -155,7 +144,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-with st.form("medimind_login_form", clear_on_submit=False):
+with st.form("medimind_login_form"):
 
     email = st.text_input(
         "📧 Email Address",
@@ -168,19 +157,15 @@ with st.form("medimind_login_form", clear_on_submit=False):
         placeholder="Enter your password"
     )
 
-    remember = st.checkbox(
-        "Remember this session"
-    )
-
     login_button = st.form_submit_button(
         "🚀 Sign In to MediMind AI",
         use_container_width=True
     )
 
 
-# --------------------------------------------------
-# LOGIN AUTHENTICATION
-# --------------------------------------------------
+# ==========================================
+# AUTHENTICATION
+# ==========================================
 
 if login_button:
 
@@ -210,39 +195,36 @@ if login_button:
                     f"Welcome back, {user[1]}! 🎉"
                 )
 
-                st.page_link(
-                    "App.py",
-                    label="🏠 Continue to Dashboard",
-                    use_container_width=True
-                )
+                st.switch_page("App.py")
 
             else:
 
                 st.error(
                     "Invalid email or password. "
-                    "Please check your credentials and try again."
+                    "Please check your credentials."
                 )
 
-        except Exception as e:
+        except Exception:
 
             st.error(
-                "Unable to log in. Please try again."
+                "Unable to log in. Please check your "
+                "database connection and try again."
             )
 
-            st.exception(e)
 
-
-# --------------------------------------------------
+# ==========================================
 # PRIVACY AND SAFETY
-# --------------------------------------------------
+# ==========================================
 
 st.markdown(
     """
     <div class="trust">
         🛡️ <strong>Privacy & Safety</strong><br>
+
         <span style="font-size:13px;opacity:0.7;">
-        MediMind AI is designed for educational healthcare information
-        and does not replace professional medical advice.
+            MediMind AI provides educational healthcare
+            information and does not replace professional
+            medical advice.
         </span>
     </div>
     """,
@@ -250,9 +232,9 @@ st.markdown(
 )
 
 
-# --------------------------------------------------
+# ==========================================
 # PLATFORM FEATURES
-# --------------------------------------------------
+# ==========================================
 
 st.subheader("✨ What You Can Explore")
 
@@ -266,7 +248,8 @@ with c1:
             <div class="feature-icon">🧠</div>
             <div class="feature-title">AI Intelligence</div>
             <div class="feature-text">
-                Explore AI-powered healthcare information and intelligent assistance.
+                Explore AI-powered healthcare information
+                and intelligent assistance.
             </div>
         </div>
         """,
@@ -281,7 +264,8 @@ with c2:
             <div class="feature-icon">💊</div>
             <div class="feature-title">Medicine Guide</div>
             <div class="feature-text">
-                Search structured medicine information and safety-focused guidance.
+                Search structured medicine information
+                and safety-focused guidance.
             </div>
         </div>
         """,
@@ -296,7 +280,8 @@ with c3:
             <div class="feature-icon">📊</div>
             <div class="feature-title">Health Analytics</div>
             <div class="feature-text">
-                Explore wellness trends, metrics and personalized information.
+                Explore wellness trends, metrics
+                and personalized information.
             </div>
         </div>
         """,
@@ -304,9 +289,9 @@ with c3:
     )
 
 
-# --------------------------------------------------
+# ==========================================
 # PLATFORM INFORMATION
-# --------------------------------------------------
+# ==========================================
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -319,8 +304,10 @@ st.markdown(
         border:1px solid rgba(128,128,128,0.12);
     ">
         <div style="font-size:22px;">🔬</div>
+
         <strong>AI Healthcare Intelligence</strong>
-        <p style="font-size:13px;opacity:0.65;margin-bottom:0;">
+
+        <p style="font-size:13px;opacity:0.65;">
             AI Assistant • Health Analysis • Medicine Intelligence • Analytics
         </p>
     </div>
@@ -329,9 +316,9 @@ st.markdown(
 )
 
 
-# --------------------------------------------------
-# REGISTER PAGE
-# --------------------------------------------------
+# ==========================================
+# REGISTRATION LINK
+# ==========================================
 
 st.markdown("<br>", unsafe_allow_html=True)
 
@@ -342,8 +329,8 @@ st.page_link(
 )
 
 
-# --------------------------------------------------
+# ==========================================
 # FOOTER
-# --------------------------------------------------
+# ==========================================
 
 footer()
