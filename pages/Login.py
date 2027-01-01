@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import streamlit as st
 
 from utils.ui import header, card, footer
@@ -291,4 +290,4 @@ footer()
 from pathlib import Path
 import runpy
 runpy.run_path(str(Path(__file__).resolve().parents[1] / "models" / "pages" / "Login.py"), run_name="__main__")
->>>>>>> a13c974 (Initial commit - MediMind AI)
+a13c974 (Initial commit - MediMind AI)
