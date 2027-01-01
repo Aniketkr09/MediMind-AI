@@ -36,11 +36,10 @@ COLUMN_ALIASES = {
 DEFAULT_VALUE = "Information not available."
 
 DEFAULT_SAFETY_GUIDANCE = [
-    "Follow the dosage instructions provided by a qualified healthcare professional.",
-    "Read the medicine label and patient information carefully.",
-    "Do not exceed the recommended dose.",
-    "Check for allergies and possible drug interactions.",
-    "Ask a doctor or pharmacist if you are unsure about a medicine.",
+    "The bundled catalogue has not been independently verified and may be inaccurate.",
+    "Use the official leaflet for the exact medicine and strength in your possession.",
+    "A pharmacist or prescriber can review your circumstances and other medicines.",
+    "Do not start, stop or change a medicine based on this app.",
 ]
 
 SAFETY_DATABASE = {
@@ -345,15 +344,6 @@ def get_manufacturers() -> List[str]:
 
 
 def medicine_safety_check(name: str) -> List[str]:
-    medicine_name = _normalize_text(name).lower()
-
-    if not medicine_name:
-        return DEFAULT_SAFETY_GUIDANCE.copy()
-
-    for medicine, guidance in SAFETY_DATABASE.items():
-        if medicine in medicine_name:
-            return guidance.copy()
-
     return DEFAULT_SAFETY_GUIDANCE.copy()
 
 
@@ -366,68 +356,21 @@ def medicine_ai_response(
         return {
             "status": "not_found",
             "medicine": _normalize_text(medicine_name),
-            "message": (
-                "The requested medicine was not found "
-                "in the MediMind AI database."
-            ),
+            "message": "No matching catalogue name was found.",
             "safety": DEFAULT_SAFETY_GUIDANCE.copy(),
-            "disclaimer": (
-                "This information is educational and is not "
-                "a diagnosis or personalized prescription."
-            ),
+            "disclaimer": "The bundled catalogue is not a verified medicine reference.",
         }
 
     return {
-        "status": "success",
+        "status": "unverified_catalogue_entry",
+        "verified": False,
         "medicine": details.get("name", DEFAULT_VALUE),
         "category": details.get("category", DEFAULT_VALUE),
         "type": details.get("type", DEFAULT_VALUE),
-        "manufacturer": details.get(
-            "manufacturer",
-            DEFAULT_VALUE,
-        ),
-        "uses": details.get("uses", DEFAULT_VALUE),
-        "dosage": details.get("dosage", DEFAULT_VALUE),
-        "precautions": details.get(
-            "precautions",
-            DEFAULT_VALUE,
-        ),
-        "side_effects": details.get(
-            "side_effects",
-            DEFAULT_VALUE,
-        ),
-        "interactions": details.get(
-            "interactions",
-            DEFAULT_VALUE,
-        ),
-        "storage": details.get(
-            "storage",
-            DEFAULT_VALUE,
-        ),
-        "pregnancy": details.get(
-            "pregnancy",
-            DEFAULT_VALUE,
-        ),
-        "breastfeeding": details.get(
-            "breastfeeding",
-            DEFAULT_VALUE,
-        ),
-        "alcohol": details.get(
-            "alcohol",
-            DEFAULT_VALUE,
-        ),
-        "driving": details.get(
-            "driving",
-            DEFAULT_VALUE,
-        ),
-        "safety": details.get(
-            "safety",
-            DEFAULT_SAFETY_GUIDANCE.copy(),
-        ),
-        "disclaimer": (
-            "This information is educational and is not "
-            "a diagnosis or personalized prescription."
-        ),
+        "manufacturer": details.get("manufacturer", DEFAULT_VALUE),
+        "message": "This is only a name and category from an unverified starter catalogue.",
+        "safety": DEFAULT_SAFETY_GUIDANCE.copy(),
+        "disclaimer": "This is not a verified medicine reference, diagnosis or prescription.",
     }
 
 

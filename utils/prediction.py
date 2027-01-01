@@ -271,21 +271,8 @@ def predict_disease(
 def calculate_risk(
         confidence
 ):
-
-
-    if confidence >= 85:
-
-        return "High Risk"
-
-
-    elif confidence >= 60:
-
-        return "Moderate Risk"
-
-
-    else:
-
-        return "Low Risk"
+    """Never infer clinical risk from an uncalibrated classifier score."""
+    return "Not assessed"
 
 
 
